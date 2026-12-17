@@ -1,6 +1,5 @@
 --[[
-    GonzHUB — Multi Loader (v1.0 BETA)
-    Size: 460 x 340 (same as WindUI in screenshot)
+    GonzHUB — Multi Loader
     Author: GonzStur
 ]]
 
