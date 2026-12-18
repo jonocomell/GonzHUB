@@ -41,6 +41,13 @@ local SCRIPTS = {
         url  = "https://gist.githubusercontent.com/jonocomell/0680c88d85f84593728e4dac09b2af87/raw/b3631a298bbd7285d95b172420e4e11098b4a6c6/ClimbTheLeaderboard",
         tag  = "CTLB",
         placeId = 76208781432953
+    },
+    {
+        name = "Throw Bait For Fish",
+        desc = "Throw • Bait • Fish",
+        url  = "https://gist.githubusercontent.com/jonocomell/3857101b680f536245d0c715d800e5c1/raw/0f637422bba3c1d3dedf742fc71abee8b8fdc68d/ThrowBaitForFish",
+        tag  = "TBFF",
+        placeId = 95115821342337
     }
 }
 
@@ -67,7 +74,399 @@ local WINDOW_W, WINDOW_H = 460, 340
 local FLOAT_SIZE         = 52
 
 -- ==========================================
--- CLEAN OLD
+-- ACCESS DENIED UI (NO OUTER GLOW, CLEAN BORDER, GH BADGE)
+-- ==========================================
+local function showAccessDenied(titleText, descText, duration)
+    titleText = titleText or "ACCESS DENIED"
+    descText  = descText  or "This script is restricted to specific games only!"
+    duration  = duration  or 3.5
+
+    local parentGui = player:WaitForChild("PlayerGui")
+    local okCore, coreGui = pcall(function() return game:GetService("CoreGui") end)
+    if okCore and coreGui then parentGui = coreGui end
+
+    local old = parentGui:FindFirstChild("GonzHUB_Lock")
+    if old then old:Destroy() end
+
+    local lockGui = Instance.new("ScreenGui")
+    lockGui.Name           = "GonzHUB_Lock"
+    lockGui.IgnoreGuiInset = true
+    lockGui.DisplayOrder   = 2147483647
+    lockGui.Parent         = parentGui
+
+    local overlay = Instance.new("Frame")
+    overlay.Size                   = UDim2.new(1, 0, 1, 0)
+    overlay.BackgroundColor3       = Color3.fromRGB(0, 0, 0)
+    overlay.BackgroundTransparency = 1
+    overlay.BorderSizePixel        = 0
+    overlay.Parent                 = lockGui
+
+    local mainFrame = Instance.new("Frame")
+    mainFrame.Size                   = UDim2.new(0, 400, 0, 152)
+    mainFrame.Position               = UDim2.new(0.5, -200, 0.5, -40)
+    mainFrame.AnchorPoint            = Vector2.new(0, 0)
+    mainFrame.BackgroundColor3       = Color3.fromRGB(20, 10, 15)
+    mainFrame.BackgroundTransparency = 1
+    mainFrame.BorderSizePixel        = 0
+    mainFrame.ClipsDescendants       = false
+    mainFrame.Parent                 = overlay
+    Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 12)
+
+    local frameGrad = Instance.new("UIGradient")
+    frameGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(32, 12, 20)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(20, 10, 15)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(14, 6, 10)),
+    })
+    frameGrad.Rotation = 90
+    frameGrad.Parent   = mainFrame
+
+    -- Border tipis (menggantikan glow merah melebar)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color           = Color3.fromRGB(180, 40, 50)
+    stroke.Thickness       = 1.5
+    stroke.Transparency    = 1
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent          = mainFrame
+
+    -- GH badge
+    local logoBadge = Instance.new("Frame")
+    logoBadge.Size                   = UDim2.new(0, 54, 0, 54)
+    logoBadge.Position               = UDim2.new(0, 18, 0, 34)
+    logoBadge.BackgroundColor3       = Color3.fromRGB(32, 32, 40)
+    logoBadge.BackgroundTransparency = 1
+    logoBadge.BorderSizePixel        = 0
+    logoBadge.ZIndex                 = 2
+    logoBadge.Parent                 = mainFrame
+    Instance.new("UICorner", logoBadge).CornerRadius = UDim.new(0, 12)
+
+    local badgeGrad = Instance.new("UIGradient")
+    badgeGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(58, 58, 70)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(34, 34, 42)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 26)),
+    })
+    badgeGrad.Rotation = 90
+    badgeGrad.Parent   = logoBadge
+
+    local logoStroke = Instance.new("UIStroke")
+    logoStroke.Color        = Color3.fromRGB(92, 92, 108)
+    logoStroke.Thickness    = 1
+    logoStroke.Transparency = 1
+    logoStroke.Parent       = logoBadge
+
+    local innerHighlight = Instance.new("Frame")
+    innerHighlight.Size                   = UDim2.new(1, -8, 0, 1)
+    innerHighlight.Position               = UDim2.new(0, 4, 0, 3)
+    innerHighlight.BackgroundColor3       = Color3.fromRGB(120, 120, 140)
+    innerHighlight.BackgroundTransparency = 1
+    innerHighlight.BorderSizePixel        = 0
+    innerHighlight.ZIndex                 = 3
+    innerHighlight.Parent                 = logoBadge
+    Instance.new("UICorner", innerHighlight).CornerRadius = UDim.new(1, 0)
+
+    local logoShadow = Instance.new("TextLabel")
+    logoShadow.Size                   = UDim2.new(1, 0, 1, 0)
+    logoShadow.Position               = UDim2.new(0, 1, 0, 2)
+    logoShadow.BackgroundTransparency = 1
+    logoShadow.RichText               = true
+    logoShadow.Text                   = "<font color='#000000'>G</font><font color='#000000'>H</font>"
+    logoShadow.TextTransparency       = 1
+    logoShadow.Font                   = Enum.Font.GothamBlack
+    logoShadow.TextSize               = 26
+    logoShadow.ZIndex                 = 3
+    logoShadow.Parent                 = logoBadge
+
+    local logoText = Instance.new("TextLabel")
+    logoText.Size                   = UDim2.new(1, 0, 1, 0)
+    logoText.BackgroundTransparency = 1
+    logoText.RichText               = true
+    logoText.Text                   = "<font color='#FFFFFF'>G</font><font color='#FF1E32'>H</font>"
+    logoText.TextColor3             = Color3.fromRGB(255, 255, 255)
+    logoText.TextTransparency       = 1
+    logoText.Font                   = Enum.Font.GothamBlack
+    logoText.TextSize               = 26
+    logoText.ZIndex                 = 4
+    logoText.Parent                 = logoBadge
+
+    local title = Instance.new("TextLabel")
+    title.Size                   = UDim2.new(1, -96, 0, 30)
+    title.Position               = UDim2.new(0, 86, 0, 30)
+    title.BackgroundTransparency = 1
+    title.Text                   = titleText
+    title.TextColor3             = Color3.fromRGB(255, 100, 100)
+    title.TextTransparency       = 1
+    title.Font                   = Enum.Font.FredokaOne
+    title.TextSize               = 22
+    title.TextXAlignment         = Enum.TextXAlignment.Left
+    title.ZIndex                 = 2
+    title.Parent                 = mainFrame
+
+    local desc = Instance.new("TextLabel")
+    desc.Size                   = UDim2.new(1, -100, 0, 36)
+    desc.Position               = UDim2.new(0, 86, 0, 62)
+    desc.BackgroundTransparency = 1
+    desc.Text                   = descText
+    desc.TextColor3             = Color3.fromRGB(200, 200, 200)
+    desc.TextTransparency       = 1
+    desc.Font                   = Enum.Font.GothamMedium
+    desc.TextSize               = 13
+    desc.TextXAlignment         = Enum.TextXAlignment.Left
+    desc.TextWrapped            = true
+    desc.ZIndex                 = 2
+    desc.Parent                 = mainFrame
+
+    local progressBg = Instance.new("Frame")
+    progressBg.Size                   = UDim2.new(1, -40, 0, 5)
+    progressBg.Position               = UDim2.new(0, 20, 1, -30)
+    progressBg.BackgroundColor3       = Color3.fromRGB(45, 15, 20)
+    progressBg.BackgroundTransparency = 1
+    progressBg.BorderSizePixel        = 0
+    progressBg.ZIndex                 = 2
+    progressBg.Parent                 = mainFrame
+    Instance.new("UICorner", progressBg).CornerRadius = UDim.new(1, 0)
+
+    local progressBgStroke = Instance.new("UIStroke")
+    progressBgStroke.Color        = Color3.fromRGB(90, 30, 40)
+    progressBgStroke.Thickness    = 1
+    progressBgStroke.Transparency = 1
+    progressBgStroke.Parent       = progressBg
+
+    local progressFill = Instance.new("Frame")
+    progressFill.Size             = UDim2.new(1, 0, 1, 0)
+    progressFill.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+    progressFill.BorderSizePixel  = 0
+    progressFill.ZIndex           = 3
+    progressFill.ClipsDescendants = false
+    progressFill.Parent           = progressBg
+    Instance.new("UICorner", progressFill).CornerRadius = UDim.new(1, 0)
+
+    local fillGrad = Instance.new("UIGradient")
+    fillGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(220, 30, 50)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 80, 130)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 50, 70)),
+    })
+    fillGrad.Parent = progressFill
+
+    local glowHead = Instance.new("Frame")
+    glowHead.Size             = UDim2.new(0, 10, 0, 10)
+    glowHead.Position         = UDim2.new(1, -5, 0.5, -5)
+    glowHead.BackgroundColor3 = Color3.fromRGB(255, 200, 220)
+    glowHead.BorderSizePixel  = 0
+    glowHead.ZIndex           = 4
+    glowHead.Parent           = progressFill
+    Instance.new("UICorner", glowHead).CornerRadius = UDim.new(1, 0)
+
+    local footer = Instance.new("TextLabel")
+    footer.Size                   = UDim2.new(1, -40, 0, 12)
+    footer.Position               = UDim2.new(0, 20, 1, -16)
+    footer.BackgroundTransparency = 1
+    footer.Text                   = "GonzHUB"
+    footer.TextColor3             = Color3.fromRGB(120, 100, 110)
+    footer.TextTransparency       = 1
+    footer.Font                   = Enum.Font.Code
+    footer.TextSize               = 10
+    footer.TextXAlignment         = Enum.TextXAlignment.Left
+    footer.ZIndex                 = 2
+    footer.Parent                 = mainFrame
+
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.Size                   = UDim2.new(0, 22, 0, 22)
+    closeBtn.Position               = UDim2.new(1, -30, 0, 8)
+    closeBtn.BackgroundColor3       = Color3.fromRGB(40, 15, 20)
+    closeBtn.BackgroundTransparency = 1
+    closeBtn.Text                   = "×"
+    closeBtn.TextColor3             = Color3.fromRGB(180, 100, 110)
+    closeBtn.TextTransparency       = 1
+    closeBtn.Font                   = Enum.Font.GothamBold
+    closeBtn.TextSize               = 16
+    closeBtn.BorderSizePixel        = 0
+    closeBtn.ZIndex                 = 10
+    closeBtn.Parent                 = mainFrame
+    Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+
+    local particles = Instance.new("Frame")
+    particles.Size                   = UDim2.new(1, 0, 1, 0)
+    particles.BackgroundTransparency = 1
+    particles.ZIndex                 = 5
+    particles.ClipsDescendants       = false
+    particles.Parent                 = mainFrame
+
+    local running = true
+
+    local function spawnSparks()
+        if not running then return end
+        for i = 1, 10 do
+            if not running then break end
+            local spark = Instance.new("Frame")
+            spark.Size             = UDim2.new(0, math.random(8, 16), 0, 1)
+            spark.BackgroundColor3 = Color3.fromRGB(255, math.random(120, 220), math.random(120, 200))
+            spark.BorderSizePixel  = 0
+            spark.ZIndex           = 6
+            spark.AnchorPoint      = Vector2.new(0.5, 0.5)
+
+            local side = math.random(1, 4)
+            local startPos, endPos, angle
+            if side == 1 then
+                startPos = UDim2.new(math.random(), 0, 0, -5)
+                endPos   = UDim2.new(math.random(), 0, -0.15, 0)
+                angle    = math.random(-40, 40)
+            elseif side == 2 then
+                startPos = UDim2.new(math.random(), 0, 1, 5)
+                endPos   = UDim2.new(math.random(), 0, 1.15, 0)
+                angle    = math.random(140, 220)
+            elseif side == 3 then
+                startPos = UDim2.new(0, -5, math.random(), 0)
+                endPos   = UDim2.new(-0.08, 0, math.random(), 0)
+                angle    = math.random(50, 130)
+            else
+                startPos = UDim2.new(1, 5, math.random(), 0)
+                endPos   = UDim2.new(1.08, 0, math.random(), 0)
+                angle    = math.random(-130, -50)
+            end
+
+            spark.Position = startPos
+            spark.Rotation = angle
+            spark.Parent   = particles
+            Instance.new("UICorner", spark).CornerRadius = UDim.new(1, 0)
+
+            TweenService:Create(spark, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                Position = endPos,
+                BackgroundTransparency = 1,
+                Size = UDim2.new(0, 30, 0, 1)
+            }):Play()
+            task.delay(0.8, function() spark:Destroy() end)
+        end
+        task.delay(0.4, function() if running then spawnSparks() end end)
+    end
+
+    local function spawnRing()
+        if not running then return end
+        local ring = Instance.new("Frame")
+        ring.Size                   = UDim2.new(1, 0, 1, 0)
+        ring.Position               = UDim2.new(0.5, 0, 0.5, 0)
+        ring.AnchorPoint            = Vector2.new(0.5, 0.5)
+        ring.BackgroundTransparency = 1
+        ring.ZIndex                 = 4
+        ring.Parent                 = particles
+        Instance.new("UICorner", ring).CornerRadius = UDim.new(0, 14)
+
+        local ringStroke = Instance.new("UIStroke")
+        ringStroke.Color        = Color3.fromRGB(255, 50, 80)
+        ringStroke.Thickness    = 1.5
+        ringStroke.Transparency = 0.3
+        ringStroke.Parent       = ring
+
+        TweenService:Create(ring, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Size = UDim2.new(1.35, 0, 1.6, 0)
+        }):Play()
+        TweenService:Create(ringStroke, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Transparency = 1,
+            Thickness = 0.5
+        }):Play()
+        task.delay(1.5, function() ring:Destroy() end)
+        task.delay(0.9, function() if running then spawnRing() end end)
+    end
+
+    local function spawnEmber()
+        if not running then return end
+        local ember = Instance.new("Frame")
+        local s = math.random(2, 4)
+        ember.Size                   = UDim2.new(0, s, 0, s)
+        ember.BackgroundColor3       = Color3.fromRGB(255, math.random(120, 200), 100)
+        ember.BorderSizePixel        = 0
+        ember.ZIndex                 = 7
+        ember.AnchorPoint            = Vector2.new(0.5, 0.5)
+        ember.Position               = UDim2.new(math.random(), 0, 1, math.random(0, 10))
+        ember.Parent                 = particles
+        Instance.new("UICorner", ember).CornerRadius = UDim.new(1, 0)
+
+        TweenService:Create(ember, TweenInfo.new(math.random(1.2, 1.8), Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+            Position = UDim2.new(ember.Position.X.Scale + math.random(-10, 10)/100, 0, -0.15, 0),
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0, 0, 0, 0)
+        }):Play()
+        task.delay(2, function() ember:Destroy() end)
+        task.delay(0.25, function() if running then spawnEmber() end end)
+    end
+
+    TweenService:Create(overlay, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.45 }):Play()
+
+    task.spawn(function()
+        local flash = Instance.new("Frame")
+        flash.Size                   = UDim2.new(1, 0, 1, 0)
+        flash.BackgroundColor3       = Color3.fromRGB(255, 40, 60)
+        flash.BackgroundTransparency = 0.85
+        flash.BorderSizePixel        = 0
+        flash.ZIndex                 = 1
+        flash.Parent                 = lockGui
+        TweenService:Create(flash, TweenInfo.new(0.25, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 }):Play()
+        task.delay(0.3, function() flash:Destroy() end)
+    end)
+
+    TweenService:Create(mainFrame, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Position = UDim2.new(0.5, -200, 0.5, -76),
+        BackgroundTransparency = 0.1
+    }):Play()
+
+    TweenService:Create(stroke, TweenInfo.new(0.45), { Transparency = 0.3 }):Play()
+
+    TweenService:Create(logoBadge, TweenInfo.new(0.35), { BackgroundTransparency = 0.05 }):Play()
+    TweenService:Create(logoStroke, TweenInfo.new(0.35), { Transparency = 0.1 }):Play()
+    TweenService:Create(innerHighlight, TweenInfo.new(0.35), { BackgroundTransparency = 0.6 }):Play()
+
+    task.delay(0.15, function()
+        if not logoText or not logoText.Parent then return end
+        TweenService:Create(logoText, TweenInfo.new(0.3), { TextTransparency = 0 }):Play()
+        TweenService:Create(logoShadow, TweenInfo.new(0.3), { TextTransparency = 0.5 }):Play()
+        TweenService:Create(closeBtn, TweenInfo.new(0.3), { BackgroundTransparency = 0.3, TextTransparency = 0.2 }):Play()
+    end)
+
+    task.delay(0.2, function()
+        if not title or not title.Parent then return end
+        TweenService:Create(title, TweenInfo.new(0.35), { TextTransparency = 0 }):Play()
+    end)
+    task.delay(0.3, function()
+        if not desc or not desc.Parent then return end
+        TweenService:Create(desc, TweenInfo.new(0.35), { TextTransparency = 0 }):Play()
+    end)
+    task.delay(0.4, function()
+        if not progressBg or not progressBg.Parent then return end
+        TweenService:Create(progressBg, TweenInfo.new(0.3), { BackgroundTransparency = 0.1 }):Play()
+        TweenService:Create(progressBgStroke, TweenInfo.new(0.3), { Transparency = 0.4 }):Play()
+        TweenService:Create(footer, TweenInfo.new(0.3), { TextTransparency = 0 }):Play()
+    end)
+
+    task.delay(0.2, function()
+        task.spawn(spawnSparks)
+        task.spawn(spawnRing)
+        task.spawn(spawnEmber)
+    end)
+
+    task.delay(0.5, function()
+        if not progressFill or not progressFill.Parent then return end
+        TweenService:Create(progressFill, TweenInfo.new(duration - 0.5, Enum.EasingStyle.Linear), {
+            Size = UDim2.new(0, 0, 1, 0)
+        }):Play()
+    end)
+
+    local finished = false
+    local function finishNow()
+        if finished then return end
+        finished = true
+        running = false
+        lockGui:Destroy()
+    end
+
+    closeBtn.MouseButton1Click:Connect(finishNow)
+
+    task.wait(duration)
+    finishNow()
+end
+
+-- ==========================================
+-- CLEAN OLD UI
 -- ==========================================
 local old = pg:FindFirstChild("GonzMultiLoader")
 if old then old:Destroy() end
@@ -770,8 +1169,25 @@ end
 
 local function runScript(scriptObj)
     if executing or restoring or minimized then return end
-    executing = true
 
+    if scriptObj.placeId and game.PlaceId ~= scriptObj.placeId then
+        local currentName = "Unknown"
+        for _, s in ipairs(SCRIPTS) do
+            if s.placeId == game.PlaceId then
+                currentName = s.name
+                break
+            end
+        end
+
+        showAccessDenied(
+            "ACCESS DENIED",
+            "This script is for " .. scriptObj.name .. ", but you're currently in " .. currentName .. ".",
+            3.5
+        )
+        return
+    end
+
+    executing = true
     setMainContentVisible(false)
     loadingOverlay.Visible = true
 
@@ -781,12 +1197,6 @@ local function runScript(scriptObj)
     loadingBarFill.Size = UDim2.new(0, 0, 1, 0)
 
     task.spawn(function()
-        local currentPlace = game.PlaceId
-        if scriptObj.placeId and currentPlace ~= scriptObj.placeId then
-            status.Text = "Note: Place ID " .. tostring(currentPlace) .. " ≠ " .. tostring(scriptObj.placeId)
-            status.TextColor3 = COLORS.neonCyan
-        end
-
         local fetchDone = false
         local src, ok, err
 
