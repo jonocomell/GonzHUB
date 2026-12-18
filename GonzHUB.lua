@@ -45,7 +45,7 @@ local SCRIPTS = {
     {
         name = "Throw Bait For Fish",
         desc = "Throw • Bait • Fish",
-        url  = "https://gist.githubusercontent.com/jonocomell/3857101b680f536245d0c715d800e5c1/raw/0f637422bba3c1d3dedf742fc71abee8b8fdc68d/ThrowBaitForFish",
+        url  = "https://gist.githubusercontent.com/jonocomell/3857101b680f536245d0c715d800e5c1/raw/e1c1d7069fed829ea7526172dd3649d3ff9b2650/ThrowBaitForFish!",
         tag  = "TBFF",
         placeId = 95115821342337
     }
